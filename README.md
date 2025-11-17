@@ -7,7 +7,7 @@
 
 A modern, secure, and feature-rich frontend application for managing academic records on blockchain. Built with Angular 17 and Material Design, featuring glassmorphic UI, real-time verification, and comprehensive PDF generation.
 
-> **🔗 Related Repository**: [Academic Records Blockchain - Backend](https://github.com/princekumar828/Academic_RecordsBlockchain)  
+> **🔗 Related Repository**: [Academic Records Blockchain - Backend](https://github.com/princekumar828/Academic-Records-Blockchain-Backend) 
 > Backend API built with Node.js, Express, and Hyperledger Fabric SDK
 
 ---
