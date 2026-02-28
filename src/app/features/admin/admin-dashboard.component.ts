@@ -68,10 +68,16 @@ import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.componen
             </p>
           </div>
         </div>
-        <button mat-raised-button class="logout-btn" (click)="logout()">
-          <mat-icon>logout</mat-icon>
-          Logout
-        </button>
+        <div class="header-actions">
+          <button mat-raised-button class="ai-hub-btn" (click)="router.navigate(['/ai/dashboard'])">
+            <mat-icon>psychology</mat-icon>
+            AI Hub
+          </button>
+          <button mat-raised-button class="logout-btn" (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            Logout
+          </button>
+        </div>
       </div>
 
       <!-- Stats Cards -->
@@ -1092,6 +1098,24 @@ import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.componen
       color: #fff;
     }
 
+    .header-actions { display: flex; gap: 12px; align-items: center; }
+
+    .ai-hub-btn {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9) !important;
+      color: white !important;
+      border-radius: 12px !important;
+      padding: 0 24px !important;
+      height: 48px !important;
+      font-weight: 600 !important;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3) !important;
+      transition: all 0.3s ease !important;
+    }
+
+    .ai-hub-btn:hover {
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5) !important;
+      transform: translateY(-1px);
+    }
+
     .logout-btn {
       background: rgba(244, 67, 54, 0.9) !important;
       color: white !important;
@@ -2046,7 +2070,7 @@ export class AdminDashboardComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private blockchainService: BlockchainService,
-    private router: Router,
+    public router: Router,
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
     private http: HttpClient

@@ -130,15 +130,182 @@ export class BlockchainService {
     });
   }
 
+  // ============ Record Approval Workflow ============
+
+  submitAcademicRecord(recordID: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/records/${recordID}/submit`, {});
+  }
+
+  deptApproveAcademicRecord(recordID: string, department?: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/records/${recordID}/dept-approve`, { department });
+  }
+
+  rejectAcademicRecord(recordID: string, reason: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/records/${recordID}/reject`, { reason });
+  }
+
+  resubmitAcademicRecord(recordID: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/records/${recordID}/resubmit`, {});
+  }
+
+  // ============ Transcript ============
+
+  getStudentTranscript(rollNumber: string): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/students/${rollNumber}/transcript`);
+  }
+
+  // ============ Certificate Request Workflow (Blockchain) ============
+
+  requestCertificate(data: { studentID: string; certType: string; reason: string }): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/certificates/request`, data);
+  }
+
+  getCertificateRequests(): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/certificates/requests`);
+  }
+
+  getCertificateRequest(requestId: string): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/certificates/requests/${requestId}`);
+  }
+
+  getCertificateRequestsByStudent(studentID: string): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/certificates/requests/student/${studentID}`);
+  }
+
+  recommendCertificateRequest(requestId: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/certificates/requests/${requestId}/recommend`, {});
+  }
+
+  approveCertificateRequest(requestId: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/certificates/requests/${requestId}/approve`, {});
+  }
+
+  rejectCertificateRequest(requestId: string, reason: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/certificates/requests/${requestId}/reject`, { reason });
+  }
+
+  logVerification(certificateID: string, verifierInfo: string, purpose: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/certificates/verify/log`, {
+      certificateID, verifierInfo, purpose
+    });
+  }
+
+  // ============ Audit Trails ============
+
+  getStudentAuditTrail(rollNumber: string): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/audit/student/${rollNumber}`);
+  }
+
+  getRecordAuditTrail(recordID: string): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/audit/record/${recordID}`);
+  }
+
+  getCertificateAuditTrail(certificateID: string): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/audit/certificate/${certificateID}`);
+  }
+
+  // ============ Faculty APIs ============
+
+  getFacultyProfile(facultyId: string): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/faculty/profile/${facultyId}`);
+  }
+
+  getAllFaculty(): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/faculty/all`);
+  }
+
+  getFacultyByDepartment(department: string): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/faculty/department/${department}`);
+  }
+
+  getFacultyCourses(facultyId: string): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/faculty/${facultyId}/courses`);
+  }
+
+  getFacultyStudents(facultyId: string): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/faculty/${facultyId}/students`);
+  }
+
+  getFacultyRecords(facultyId: string): Observable<ApiResponse<any[]>> {
+    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/faculty/records/${facultyId}`);
+  }
+
+  // ============ Department Extra APIs ============
+
+  updateDepartment(departmentId: string, data: any): Observable<ApiResponse<any>> {
+    return this.http.put<ApiResponse<any>>(`${this.apiUrl}/department/${departmentId}`, data);
+  }
+
+  getCourseOffering(offeringId: string): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/department/courses/${offeringId}`);
+  }
+
+  updateCourseOffering(offeringId: string, isActive: boolean): Observable<ApiResponse<any>> {
+    return this.http.put<ApiResponse<any>>(`${this.apiUrl}/department/courses/${offeringId}`, { isActive });
+  }
+
+  // ============ AI Agent APIs ============
+
+  getAIAgents(): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/ai/agents`);
+  }
+
+  aiQuery(question: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/query`, { question });
+  }
+
+  aiVerifyDocument(documentData: any, rollNumber: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/verify-document`, { documentData, rollNumber });
+  }
+
+  aiAnalyzeDocumentText(text: string, rollNumber?: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/analyze-document-text`, { text, rollNumber });
+  }
+
+  aiValidateRecord(recordID: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/validate-record`, { recordID });
+  }
+
+  aiBatchValidate(recordIDs: string[]): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/batch-validate`, { recordIDs });
+  }
+
+  aiAnomalyStudent(rollNumber: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/anomaly/student`, { rollNumber });
+  }
+
+  aiAnomalyDepartment(department: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/anomaly/department`, { department });
+  }
+
+  aiAnomalyAudit(entityType: string, entityId: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/anomaly/audit`, { entityType, entityId });
+  }
+
+  aiAnomalySystem(): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/anomaly/system`, {});
+  }
+
+  aiAdvise(rollNumber: string, question?: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/advise`, { rollNumber, question });
+  }
+
+  aiAnalyzePerformance(rollNumber: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/analyze-performance`, { rollNumber });
+  }
+
+  aiPredictOutcome(rollNumber: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/ai/predict-outcome`, { rollNumber });
+  }
+
   // ============ Dashboard Stats ============
-  
+
   getDashboardStats(): Observable<DashboardStats> {
     return this.http.get<{ success: boolean; data: DashboardStats }>(`${this.apiUrl}/stats/dashboard`)
       .pipe(
         map(response => response.data),
         catchError(error => {
           console.error('Error fetching dashboard stats:', error);
-          // Return default stats on error
           return of({
             totalStudents: 0,
             activeStudents: 0,

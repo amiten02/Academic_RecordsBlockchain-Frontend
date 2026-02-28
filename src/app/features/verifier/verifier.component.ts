@@ -1137,15 +1137,25 @@ export class VerifierComponent {
   }
 
   private verifyById(): void {
-    // Simply get the certificate to verify it exists
-    this.blockchainService.getCertificate(this.certificateId).subscribe({
-      next: (certResponse) => {
+    // Use real blockchain verification via VerifyCertificate chaincode
+    this.blockchainService.verifyCertificate(this.certificateId, '').subscribe({
+      next: (verifyResponse: any) => {
         this.isVerifying = false;
-        if (certResponse.success && certResponse.data) {
-          const cert = certResponse.data;
-          
-          // Check if certificate is revoked
-          if (cert.revoked) {
+        if (verifyResponse.success && verifyResponse.data) {
+          const data = verifyResponse.data;
+          const cert = data.certificate || data;
+
+          // Check validity from chaincode response
+          if (data.isValid === false || data.valid === false) {
+            this.verificationResult = {
+              valid: false,
+              message: data.message || 'Certificate verification failed on blockchain'
+            };
+            return;
+          }
+
+          // Check if revoked
+          if (cert.revoked || cert.status === 'REVOKED') {
             this.verificationResult = {
               valid: false,
               message: `Certificate has been revoked. Reason: ${cert.revocationReason || 'Not specified'}`
@@ -1153,59 +1163,32 @@ export class VerifierComponent {
             return;
           }
 
-          // Check if certificate is expired (for bonafide certificates)
-          if (cert.type === 'BONAFIDE' && cert.expiryDate) {
-            const expiryDate = new Date(cert.expiryDate);
-            if (new Date() > expiryDate) {
-              this.verificationResult = {
-                valid: false,
-                message: `Certificate has expired on ${expiryDate.toLocaleDateString()}`
-              };
-              return;
-            }
-          }
-
           // Fetch student details to enrich certificate data
-          if (cert.studentId) {
-            this.blockchainService.getStudentByRollNumber(cert.studentId).subscribe({
+          const studentId = cert.studentId || cert.studentID;
+          if (studentId) {
+            this.blockchainService.getStudentByRollNumber(studentId).subscribe({
               next: (studentResponse: ApiResponse<any>) => {
                 if (studentResponse.success && studentResponse.data) {
                   const student = studentResponse.data;
-                  // Merge student data into certificate
                   (cert as any).studentName = student.name;
                   (cert as any).rollNumber = student.rollNumber;
                   (cert as any).department = student.department;
                 }
-                
-                // Certificate is valid - set result with enriched data
-                this.verificationResult = {
-                  valid: true,
-                  certificate: cert,
-                  txId: 'TX-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
-                  timestamp: new Date().toISOString()
-                };
+                this.setVerifiedResult(cert, data);
+                // Log verification attempt on blockchain
+                this.blockchainService.logVerification(this.certificateId, 'Public Verifier', 'Certificate authenticity check').subscribe();
               },
               error: () => {
-                // Even if student fetch fails, show certificate data
-                this.verificationResult = {
-                  valid: true,
-                  certificate: cert,
-                  txId: 'TX-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
-                  timestamp: new Date().toISOString()
-                };
+                this.setVerifiedResult(cert, data);
+                this.blockchainService.logVerification(this.certificateId, 'Public Verifier', 'Certificate authenticity check').subscribe();
               }
             });
           } else {
-            // No student ID, just show certificate
-            this.verificationResult = {
-              valid: true,
-              certificate: cert,
-              txId: 'TX-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
-              timestamp: new Date().toISOString()
-            };
+            this.setVerifiedResult(cert, data);
+            this.blockchainService.logVerification(this.certificateId, 'Public Verifier', 'Certificate authenticity check').subscribe();
           }
         } else {
-          this.verificationResult = { 
+          this.verificationResult = {
             valid: false,
             message: 'Certificate not found in the blockchain'
           };
@@ -1213,12 +1196,21 @@ export class VerifierComponent {
       },
       error: (err) => {
         this.isVerifying = false;
-        this.verificationResult = { 
+        this.verificationResult = {
           valid: false,
           message: err.error?.message || 'Certificate not found or invalid'
         };
       }
     });
+  }
+
+  private setVerifiedResult(cert: any, data: any): void {
+    this.verificationResult = {
+      valid: true,
+      certificate: cert,
+      txId: data.txId || data.transactionId || ('TX-' + Date.now().toString(36).toUpperCase()),
+      timestamp: data.timestamp || new Date().toISOString()
+    };
   }
 
   verifyAnother(): void {

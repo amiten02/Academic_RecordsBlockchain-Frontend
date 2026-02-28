@@ -57,10 +57,16 @@ import { ConfirmDialogComponent } from '../admin/confirm-dialog/confirm-dialog.c
             </p>
           </div>
         </div>
-        <button mat-raised-button class="logout-btn" (click)="logout()">
-          <mat-icon>logout</mat-icon>
-          Logout
-        </button>
+        <div class="header-actions">
+          <button mat-raised-button class="ai-hub-btn" (click)="router.navigate(['/ai/dashboard'])">
+            <mat-icon>psychology</mat-icon>
+            AI Hub
+          </button>
+          <button mat-raised-button class="logout-btn" (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            Logout
+          </button>
+        </div>
       </div>
 
       <!-- Main Content -->
@@ -276,9 +282,29 @@ import { ConfirmDialogComponent } from '../admin/confirm-dialog/confirm-dialog.c
                 <ng-container matColumnDef="status">
                   <th mat-header-cell *matHeaderCellDef>Status</th>
                   <td mat-cell *matCellDef="let record">
-                    <span class="status-badge" [class.approved]="record.status === 'APPROVED'" [class.pending]="record.status === 'SUBMITTED'">
-                      {{ record.status === 'APPROVED' ? 'Approved' : record.status === 'SUBMITTED' ? 'Pending' : record.status }}
+                    <span class="status-badge"
+                      [class.approved]="record.status === 'APPROVED' || record.status === 'DEPT_APPROVED'"
+                      [class.pending]="record.status === 'SUBMITTED'"
+                      [class.rejected]="record.status === 'REJECTED'"
+                      [class.draft]="record.status === 'DRAFT'">
+                      {{ record.status }}
                     </span>
+                  </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let record">
+                    <button mat-raised-button color="primary" *ngIf="record.status === 'SUBMITTED'" (click)="deptApproveRecord(record)" style="margin-right:8px; font-size:0.8rem;">
+                      <mat-icon>check_circle</mat-icon>
+                      Approve
+                    </button>
+                    <button mat-button color="warn" *ngIf="record.status === 'SUBMITTED'" (click)="rejectRecord(record)" style="font-size:0.8rem;">
+                      <mat-icon>cancel</mat-icon>
+                      Reject
+                    </button>
+                    <span *ngIf="record.status !== 'SUBMITTED'" style="color:#999;">—</span>
                   </td>
                 </ng-container>
 
@@ -423,6 +449,24 @@ import { ConfirmDialogComponent } from '../admin/confirm-dialog/confirm-dialog.c
       color: #fff;
     }
 
+    .header-actions { display: flex; gap: 12px; align-items: center; }
+
+    .ai-hub-btn {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9) !important;
+      color: white !important;
+      border-radius: 12px !important;
+      padding: 0 24px !important;
+      height: 48px !important;
+      font-weight: 600 !important;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3) !important;
+      transition: all 0.3s ease !important;
+    }
+
+    .ai-hub-btn:hover {
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5) !important;
+      transform: translateY(-1px);
+    }
+
     .logout-btn {
       background: rgba(244, 67, 54, 0.9) !important;
       color: white !important;
@@ -441,14 +485,14 @@ import { ConfirmDialogComponent } from '../admin/confirm-dialog/confirm-dialog.c
     }
 
     /* Content Card */
-    .content-card {\n      margin-bottom: 30px;\n      border-radius: 24px !important;\n      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;\n      overflow: hidden;\n      position: relative;\n      z-index: 1;\n      background: white !important;\n    }\n\n    /* Tab Styles */\n    ::ng-deep .mat-mdc-tab-group {\n      background: transparent !important;\n    }\n\n    ::ng-deep .mat-mdc-tab-header {\n      background: linear-gradient(to bottom, #f8f9fa, white) !important;\n      border-bottom: 2px solid #e0e0e0;\n    }\n\n    ::ng-deep .mat-mdc-tab .mdc-tab__text-label {\n      font-weight: 600 !important;\n      font-size: 1rem !important;\n    }\n\n    ::ng-deep .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {\n      color: #667eea !important;\n    }\n\n    ::ng-deep .mat-mdc-tab-body-content {\n      overflow-x: hidden;\n    }\n\n    .tab-content {\n      padding: 32px;\n    }\n\n    .tab-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      margin-bottom: 28px;\n      flex-wrap: wrap;\n      gap: 16px;\n    }\n\n    .tab-header h2 {\n      margin: 0;\n      font-size: 1.8rem;\n      font-weight: 700;\n      color: #1a1a1a;\n    }\n\n    /* Tables */\n    .table-container {\n      overflow-x: auto;\n      border-radius: 16px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);\n      background: white;\n      margin-top: 20px;\n    }\n\n    .students-table, .records-table {\n      width: 100%;\n    }\n\n    ::ng-deep .mat-mdc-table {\n      background: white !important;\n    }\n\n    ::ng-deep .mat-mdc-header-row {\n      background: linear-gradient(to right, #f8f9fa, #f0f0f0) !important;\n    }\n\n    ::ng-deep .mat-mdc-header-cell {\n      font-weight: 700 !important;\n      font-size: 0.9rem !important;\n      color: #1a1a1a !important;\n      text-transform: uppercase;\n      letter-spacing: 0.5px;\n    }\n\n    ::ng-deep .mat-mdc-cell {\n      font-size: 0.95rem;\n      color: #333;\n    }\n\n    ::ng-deep .mat-mdc-row:hover {\n      background: #f8f9fa !important;\n    }\n\n    /* Chips */\n    mat-chip {\n      font-size: 0.8rem !important;\n      font-weight: 600 !important;\n      border-radius: 12px !important;\n    }\n\n    mat-chip.active {\n      background-color: #C8E6C9 !important;\n      color: #2E7D32 !important;\n    }\n\n    .status-badge {\n      display: inline-block;\n      padding: 6px 16px;\n      border-radius: 12px;\n      font-size: 0.8rem;\n      font-weight: 600;\n    }\n\n    .status-badge.approved {\n      background: #C8E6C9;\n      color: #2E7D32;\n    }\n\n    .status-badge.pending {\n      background: #FFF3E0;\n      color: #F57C00;\n    }\n\n    /* Forms */\n    .form-container {\n      max-width: 900px;\n      margin: 0 auto;\n    }\n\n    .form-container h2 {\n      margin: 0 0 24px 0;\n      font-size: 1.8rem;\n      font-weight: 700;\n      color: #1a1a1a;\n    }\n\n    .form-container h3 {\n      margin: 32px 0 20px 0;\n      font-size: 1.3rem;\n      font-weight: 600;\n      color: #1a1a1a;\n      display: flex;\n      align-items: center;\n      gap: 12px;\n    }\n\n    .full-width {\n      width: 100%;\n      margin-bottom: 20px;\n    }\n\n    .course-row, .course-row-extended {\n      display: grid;\n      gap: 12px;\n      margin-bottom: 16px;\n      padding: 20px;\n      background: #f8f9fa;\n      border-radius: 12px;\n      align-items: start;\n      border: 2px solid #e0e0e0;\n      transition: all 0.3s ease;\n    }\n\n    .course-row:hover, .course-row-extended:hover {\n      border-color: #667eea;\n      background: #f5f7ff;\n    }\n\n    .course-row {\n      grid-template-columns: 1fr 2fr 1fr 1fr auto;\n    }\n\n    .course-row-extended {\n      grid-template-columns: 2fr 1fr 1fr 1fr auto;\n    }\n\n    .course-select {\n      min-width: 250px;\n    }\n\n    .info-message {\n      display: flex;\n      align-items: center;\n      gap: 12px;\n      padding: 20px;\n      background: linear-gradient(135deg, #E3F2FD, #BBDEFB);\n      border-radius: 12px;\n      margin: 16px 0;\n      border-left: 4px solid #1976D2;\n    }\n\n    .info-message mat-icon {\n      color: #1976D2;\n      font-size: 1.5rem !important;\n      width: 1.5rem !important;\n      height: 1.5rem !important;\n    }\n\n    .info-message p {\n      margin: 0;\n      color: #0D47A1;\n      font-weight: 500;\n    }\n\n    .add-course-btn {\n      margin: 16px 0 24px 0;\n      border-radius: 12px !important;\n      font-weight: 600 !important;\n    }\n\n    .form-actions {\n      display: flex;\n      gap: 12px;\n      margin-top: 32px;\n      padding-top: 24px;\n      border-top: 2px solid #e0e0e0;\n    }\n\n    .form-actions button {\n      height: 48px !important;\n      font-weight: 600 !important;\n      border-radius: 12px !important;\n    }\n\n    .form-actions button[color=\"primary\"] {\n      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3) !important;\n    }\n\n    .form-actions button[color=\"primary\"]:hover:not(:disabled) {\n      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4) !important;\n      transform: translateY(-2px);\n    }\n\n    /* Empty State */\n    .empty-state {\n      text-align: center;\n      padding: 80px 20px;\n      background: linear-gradient(135deg, #f8f9fa, #f0f0f0);\n      border-radius: 16px;\n      margin: 20px 0;\n    }\n\n    .empty-state mat-icon {\n      font-size: 5rem !important;\n      width: 5rem !important;\n      height: 5rem !important;\n      color: #ccc;\n      margin-bottom: 20px;\n    }\n\n    .empty-state h3 {\n      margin: 0 0 12px 0;\n      color: #666;\n      font-size: 1.5rem;\n      font-weight: 600;\n    }\n\n    .empty-state p {\n      color: #999;\n      font-size: 1rem;\n      margin: 0;\n    }\n\n    /* Responsive */\n    @media (max-width: 768px) {\n      .dashboard-container {\n        padding: 16px;\n      }\n\n      .header-text h1 {\n        font-size: 1.8rem;\n      }\n\n      .tab-content {\n        padding: 20px;\n      }\n\n      .course-row, .course-row-extended {\n        grid-template-columns: 1fr;\n      }\n\n      .form-container {\n        max-width: 100%;\n      }\n    }\n  `]
+    .content-card {\n      margin-bottom: 30px;\n      border-radius: 24px !important;\n      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;\n      overflow: hidden;\n      position: relative;\n      z-index: 1;\n      background: white !important;\n    }\n\n    /* Tab Styles */\n    ::ng-deep .mat-mdc-tab-group {\n      background: transparent !important;\n    }\n\n    ::ng-deep .mat-mdc-tab-header {\n      background: linear-gradient(to bottom, #f8f9fa, white) !important;\n      border-bottom: 2px solid #e0e0e0;\n    }\n\n    ::ng-deep .mat-mdc-tab .mdc-tab__text-label {\n      font-weight: 600 !important;\n      font-size: 1rem !important;\n    }\n\n    ::ng-deep .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {\n      color: #667eea !important;\n    }\n\n    ::ng-deep .mat-mdc-tab-body-content {\n      overflow-x: hidden;\n    }\n\n    .tab-content {\n      padding: 32px;\n    }\n\n    .tab-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      margin-bottom: 28px;\n      flex-wrap: wrap;\n      gap: 16px;\n    }\n\n    .tab-header h2 {\n      margin: 0;\n      font-size: 1.8rem;\n      font-weight: 700;\n      color: #1a1a1a;\n    }\n\n    /* Tables */\n    .table-container {\n      overflow-x: auto;\n      border-radius: 16px;\n      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);\n      background: white;\n      margin-top: 20px;\n    }\n\n    .students-table, .records-table {\n      width: 100%;\n    }\n\n    ::ng-deep .mat-mdc-table {\n      background: white !important;\n    }\n\n    ::ng-deep .mat-mdc-header-row {\n      background: linear-gradient(to right, #f8f9fa, #f0f0f0) !important;\n    }\n\n    ::ng-deep .mat-mdc-header-cell {\n      font-weight: 700 !important;\n      font-size: 0.9rem !important;\n      color: #1a1a1a !important;\n      text-transform: uppercase;\n      letter-spacing: 0.5px;\n    }\n\n    ::ng-deep .mat-mdc-cell {\n      font-size: 0.95rem;\n      color: #333;\n    }\n\n    ::ng-deep .mat-mdc-row:hover {\n      background: #f8f9fa !important;\n    }\n\n    /* Chips */\n    mat-chip {\n      font-size: 0.8rem !important;\n      font-weight: 600 !important;\n      border-radius: 12px !important;\n    }\n\n    mat-chip.active {\n      background-color: #C8E6C9 !important;\n      color: #2E7D32 !important;\n    }\n\n    .status-badge {\n      display: inline-block;\n      padding: 6px 16px;\n      border-radius: 12px;\n      font-size: 0.8rem;\n      font-weight: 600;\n    }\n\n    .status-badge.approved {\n      background: #C8E6C9;\n      color: #2E7D32;\n    }\n\n    .status-badge.pending {\n      background: #FFF3E0;\n      color: #F57C00;\n    }\n\n    .status-badge.rejected {\n      background: #FFEBEE;\n      color: #C62828;\n    }\n\n    .status-badge.draft {\n      background: #E0E0E0;\n      color: #616161;\n    }\n\n    /* Forms */\n    .form-container {\n      max-width: 900px;\n      margin: 0 auto;\n    }\n\n    .form-container h2 {\n      margin: 0 0 24px 0;\n      font-size: 1.8rem;\n      font-weight: 700;\n      color: #1a1a1a;\n    }\n\n    .form-container h3 {\n      margin: 32px 0 20px 0;\n      font-size: 1.3rem;\n      font-weight: 600;\n      color: #1a1a1a;\n      display: flex;\n      align-items: center;\n      gap: 12px;\n    }\n\n    .full-width {\n      width: 100%;\n      margin-bottom: 20px;\n    }\n\n    .course-row, .course-row-extended {\n      display: grid;\n      gap: 12px;\n      margin-bottom: 16px;\n      padding: 20px;\n      background: #f8f9fa;\n      border-radius: 12px;\n      align-items: start;\n      border: 2px solid #e0e0e0;\n      transition: all 0.3s ease;\n    }\n\n    .course-row:hover, .course-row-extended:hover {\n      border-color: #667eea;\n      background: #f5f7ff;\n    }\n\n    .course-row {\n      grid-template-columns: 1fr 2fr 1fr 1fr auto;\n    }\n\n    .course-row-extended {\n      grid-template-columns: 2fr 1fr 1fr 1fr auto;\n    }\n\n    .course-select {\n      min-width: 250px;\n    }\n\n    .info-message {\n      display: flex;\n      align-items: center;\n      gap: 12px;\n      padding: 20px;\n      background: linear-gradient(135deg, #E3F2FD, #BBDEFB);\n      border-radius: 12px;\n      margin: 16px 0;\n      border-left: 4px solid #1976D2;\n    }\n\n    .info-message mat-icon {\n      color: #1976D2;\n      font-size: 1.5rem !important;\n      width: 1.5rem !important;\n      height: 1.5rem !important;\n    }\n\n    .info-message p {\n      margin: 0;\n      color: #0D47A1;\n      font-weight: 500;\n    }\n\n    .add-course-btn {\n      margin: 16px 0 24px 0;\n      border-radius: 12px !important;\n      font-weight: 600 !important;\n    }\n\n    .form-actions {\n      display: flex;\n      gap: 12px;\n      margin-top: 32px;\n      padding-top: 24px;\n      border-top: 2px solid #e0e0e0;\n    }\n\n    .form-actions button {\n      height: 48px !important;\n      font-weight: 600 !important;\n      border-radius: 12px !important;\n    }\n\n    .form-actions button[color=\"primary\"] {\n      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3) !important;\n    }\n\n    .form-actions button[color=\"primary\"]:hover:not(:disabled) {\n      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4) !important;\n      transform: translateY(-2px);\n    }\n\n    /* Empty State */\n    .empty-state {\n      text-align: center;\n      padding: 80px 20px;\n      background: linear-gradient(135deg, #f8f9fa, #f0f0f0);\n      border-radius: 16px;\n      margin: 20px 0;\n    }\n\n    .empty-state mat-icon {\n      font-size: 5rem !important;\n      width: 5rem !important;\n      height: 5rem !important;\n      color: #ccc;\n      margin-bottom: 20px;\n    }\n\n    .empty-state h3 {\n      margin: 0 0 12px 0;\n      color: #666;\n      font-size: 1.5rem;\n      font-weight: 600;\n    }\n\n    .empty-state p {\n      color: #999;\n      font-size: 1rem;\n      margin: 0;\n    }\n\n    /* Responsive */\n    @media (max-width: 768px) {\n      .dashboard-container {\n        padding: 16px;\n      }\n\n      .header-text h1 {\n        font-size: 1.8rem;\n      }\n\n      .tab-content {\n        padding: 20px;\n      }\n\n      .course-row, .course-row-extended {\n        grid-template-columns: 1fr;\n      }\n\n      .form-container {\n        max-width: 100%;\n      }\n    }\n  `]
 })
 export class DepartmentDashboardComponent implements OnInit {
   students: Student[] = [];
   records: any[] = [];
   availableCourses: any[] = []; // Loaded from blockchain
   studentColumns = ['rollNumber', 'name', 'year', 'cgpa', 'status', 'actions'];
-  recordColumns = ['recordId', 'rollNumber', 'semester', 'year', 'totalCredits', 'cgpa', 'status'];
+  recordColumns = ['recordId', 'rollNumber', 'semester', 'year', 'totalCredits', 'cgpa', 'status', 'actions'];
   currentUser = this.authService.currentUser;
   
   newRecord: any = {
@@ -462,7 +506,7 @@ export class DepartmentDashboardComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private blockchainService: BlockchainService,
-    private router: Router,
+    public router: Router,
     private dialog: MatDialog
   ) {}
 
@@ -684,6 +728,111 @@ export class DepartmentDashboardComponent implements OnInit {
   viewStudent(student: Student): void {
     // Navigate to student detail page (department route)
     this.router.navigate(['/department/students', student.rollNumber]);
+  }
+
+  deptApproveRecord(record: any): void {
+    const recordId = record.recordId || record.recordID;
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '450px',
+      data: {
+        type: 'warning',
+        title: 'Department Approve Record?',
+        message: `Are you sure you want to approve record ${recordId}? This will move it to DEPT_APPROVED status.`,
+        confirmText: 'Approve',
+        confirmIcon: 'check_circle',
+        confirmColor: 'primary',
+        showCancel: true
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.blockchainService.deptApproveAcademicRecord(recordId, this.currentUser?.department).subscribe({
+          next: (response) => {
+            if (response.success) {
+              this.dialog.open(ConfirmDialogComponent, {
+                width: '450px',
+                data: {
+                  type: 'success',
+                  title: 'Record Approved!',
+                  message: `Record ${recordId} has been department-approved.`,
+                  confirmText: 'OK',
+                  confirmIcon: 'check',
+                  confirmColor: 'primary'
+                }
+              });
+              this.loadRecords();
+            }
+          },
+          error: (error) => {
+            this.dialog.open(ConfirmDialogComponent, {
+              width: '450px',
+              data: {
+                type: 'error',
+                title: 'Approval Failed',
+                message: error.error?.message || 'Failed to approve record',
+                confirmText: 'OK',
+                confirmIcon: 'close',
+                confirmColor: 'warn'
+              }
+            });
+          }
+        });
+      }
+    });
+  }
+
+  rejectRecord(record: any): void {
+    const recordId = record.recordId || record.recordID;
+    const reason = prompt('Enter rejection reason (min 10 characters):');
+    if (!reason || reason.length < 10) {
+      if (reason !== null) {
+        this.dialog.open(ConfirmDialogComponent, {
+          width: '450px',
+          data: {
+            type: 'warning',
+            title: 'Invalid Reason',
+            message: 'Rejection reason must be at least 10 characters.',
+            confirmText: 'OK',
+            confirmIcon: 'check',
+            confirmColor: 'primary'
+          }
+        });
+      }
+      return;
+    }
+
+    this.blockchainService.rejectAcademicRecord(recordId, reason).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.dialog.open(ConfirmDialogComponent, {
+            width: '450px',
+            data: {
+              type: 'success',
+              title: 'Record Rejected',
+              message: `Record ${recordId} has been rejected.`,
+              confirmText: 'OK',
+              confirmIcon: 'check',
+              confirmColor: 'primary'
+            }
+          });
+          this.loadRecords();
+        }
+      },
+      error: (error) => {
+        this.dialog.open(ConfirmDialogComponent, {
+          width: '450px',
+          data: {
+            type: 'error',
+            title: 'Rejection Failed',
+            message: error.error?.message || 'Failed to reject record',
+            confirmText: 'OK',
+            confirmIcon: 'close',
+            confirmColor: 'warn'
+          }
+        });
+      }
+    });
   }
 
   logout(): void {

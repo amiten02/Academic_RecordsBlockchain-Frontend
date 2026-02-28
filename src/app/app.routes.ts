@@ -70,6 +70,37 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'faculty',
+    canActivate: [authGuard],
+    data: { roles: ['faculty'] },
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/faculty/faculty-dashboard.component').then(m => m.FacultyDashboardComponent)
+      },
+      {
+        path: 'students/:rollNumber',
+        loadComponent: () => import('./features/student/student-profile.component').then(m => m.StudentProfileComponent)
+      }
+    ]
+  },
+  {
+    path: 'ai',
+    canActivate: [authGuard],
+    data: { roles: ['admin', 'student', 'department', 'faculty'] },
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/ai-agents/ai-dashboard.component').then(m => m.AiDashboardComponent)
+      },
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      }
+    ]
+  },
+  {
     path: 'verifier',
     // Public route - no authentication required
     loadComponent: () => import('./features/verifier/verifier.component').then(m => m.VerifierComponent)

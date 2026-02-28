@@ -597,6 +597,7 @@ export class LoginComponent {
       const routes: Record<string, string> = {
         'admin': '/admin/dashboard',
         'department': '/department/dashboard',
+        'faculty': '/faculty/dashboard',
         'verifier': '/verifier'
       };
       const targetRoute = routes[role] || '/';
